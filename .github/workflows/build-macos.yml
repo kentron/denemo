@@ -1,0 +1,14 @@
+name: Build Denemo for macOS
+
+on:
+  push:
+    branches:
+      - master
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: macos-13
+    steps:
+      - name: Hello
+        run: echo "Hello from macOS"

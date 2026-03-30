@@ -64,7 +64,7 @@ for font in DejaVuSans.ttf DejaVuSans-Bold.ttf DejaVuSansMono.ttf; do
     [ -f "${src}" ] && cp "${src}" "${PKG}/share/fonts/"
 done
 cp regfont.exe "${PKG}/bin/"
-cp "${MXE_PREFIX}/bin/update-mime-database.exe" "${PKG}/bin/"
+[ -f "${MXE_PREFIX}/bin/update-mime-database.exe" ] && cp "${MXE_PREFIX}/bin/update-mime-database.exe" "${PKG}/bin/" || echo "WARNING: update-mime-database.exe not found, skipping"
 
 # ------------------------------------------------------------------------------
 # 5. Guile pre-compiled .go files
@@ -140,6 +140,23 @@ wine "${MXE_PREFIX}/bin/gtk-query-immodules-3.0.exe" \
 echo "  immodules.cache written"
 
 # ------------------------------------------------------------------------------
+# 10b. Download and extract LilyPond if not already present
+# ------------------------------------------------------------------------------
+LILYPOND_ZIP="lilypond-2.24.4-mingw-x86_64.zip"
+LILYPOND_URL="https://gitlab.com/lilypond/lilypond/-/releases/v2.24.4/downloads/${LILYPOND_ZIP}"
+if [ ! -f "${LILYPOND_SRC}/bin/lilypond.exe" ]; then
+    echo "Downloading LilyPond..."
+    rm -rf "${LILYPOND_SRC}"
+    wget -q --show-progress "${LILYPOND_URL}" -O "${LILYPOND_ZIP}"
+    echo "Extracting LilyPond..."
+    unzip -q "${LILYPOND_ZIP}"
+    rm "${LILYPOND_ZIP}"
+fi
+
+echo "LilyPond source directory: ${LILYPOND_SRC}"
+ls "${LILYPOND_SRC}/bin/lilypond.exe" || { echo "ERROR: LilyPond extraction failed"; exit 1; }
+
+# ------------------------------------------------------------------------------
 # 11. Install LilyPond into its OWN subdirectory — DO NOT merge into denemo/bin
 # ------------------------------------------------------------------------------
 echo "Installing LilyPond into ${PKG}/lilypond/ ..."
@@ -150,7 +167,7 @@ else
     echo "  WARNING: ${LILYPOND_SRC} not found — LilyPond will NOT be bundled"
 fi
 # copy the wrapper scipt over
-cp "${MXE_PREFIX}/bin/lilypond-windows.exe" "${PKG}/lilypond/bin/"
+[ -d "${PKG}/lilypond/bin" ] && cp "${MXE_PREFIX}/bin/lilypond-windows.exe" "${PKG}/lilypond/bin/" || echo "WARNING: lilypond dir not found, skipping lilypond-windows.exe"
 
 # ------------------------------------------------------------------------------
 # 12. Launcher scripts
