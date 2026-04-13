@@ -18,8 +18,8 @@
 #include "command/object.h"
 
 
-gint scorearea_keypress_event (GtkWidget * widget, GdkEventKey * event);
-gint scorearea_keyrelease_event (GtkWidget * widget, GdkEventKey * event);
+gboolean scorearea_keypress_event (GtkWidget * widget, GdkEventKey * event, gpointer user_data);
+gboolean scorearea_keyrelease_event (GtkWidget * widget, GdkEventKey * event, gpointer user_data);
 gint scorearea_button_press (GtkWidget * widget, GdkEventButton * event);
 gint scorearea_button_release (GtkWidget * widget, GdkEventButton * event);
 
@@ -125,8 +125,7 @@ void blank_mode (DenemoAction * action, DenemoScriptParam *param);
 
 void append_measure_score (DenemoAction* action, DenemoScriptParam *param);
 
-gchar *process_key_event (GdkEventKey * event, gchar * perform_command ());
-
+gchar *process_key_event (GdkEventKey * event, gchar * (*perform_command)(const gchar *, GdkEventKey *));
 
 void InsertRest(gint duration);
 void InsertDur(gint duration);
