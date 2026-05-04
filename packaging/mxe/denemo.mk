@@ -2,8 +2,8 @@
 # See index.html for further information.
 PKG             := denemo
 $(PKG)_IGNORE   :=
-$(PKG)_VERSION  := 2.6.51
-$(PKG)_CHECKSUM := e623b4061b3b6122b6db996e12d9df3324e140435d04ae55b4a6eec7f67cc6eb
+$(PKG)_VERSION  := 2.6.52
+$(PKG)_CHECKSUM := 8aa3ab601281184bcc4e75e2d312a5d32223822ebecd943a994256a9432e299b
 $(PKG)_SUBDIR   := denemo-$($(PKG)_VERSION)
 $(PKG)_FILE     := denemo-$($(PKG)_VERSION).tar.gz
 $(PKG)_URL      := https://denemo.org/~jjbenham/denemo-snapshot/$($(PKG)_FILE)
@@ -36,11 +36,14 @@ define $(PKG)_BUILD
         PORTMIDI_LIBS="-lportmidi -lwinmm" \
 	CPPFLAGS='-I$(PREFIX)/$(TARGET)/include' \
         LDFLAGS='-L$(PREFIX)/$(TARGET)/lib' \
-        CFLAGS="-mwindows" 
-    $(MAKE) -C '$(1)/' -j '$(JOBS)' AM_LDFLAGS="-mwindows"  install
+        CFLAGS=""
+    #already there i guess cp '$(TOP_DIR)/packaging/denemo.ico' '$(1)/src/'
+    '$(TARGET)-windres' '$(1)/src/denemo.rc' -o '$(1)/src/denemo_icon.o'
+    echo 'denemo_LDADD += denemo_icon.o' >> '$(1)/src/Makefile'
+    $(MAKE) -C '$(1)/' -j '$(JOBS)' AM_LDFLAGS="" install
 
     '$(TARGET)-gcc' \
-        -W -Wall -ansi -mwindows \
+        -W -Wall -ansi \
         '$(TOP_DIR)/src/lilypond-windows.c' -o '$(PREFIX)/$(TARGET)/bin/lilypond-windows.exe' 
 
 

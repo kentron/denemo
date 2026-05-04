@@ -46,6 +46,7 @@
 #include "audio/midirecord.h"
 #include "audio/audiointerface.h"
 #include "printview/printview.h"
+#include <glib/gstdio.h>
 
 static gint file_open (DenemoProject * gui, DenemoSaveType template, ImportType type, gchar * filename);
 static gint file_import_lilypond (DenemoProject * gui, DenemoSaveType template, ImportType type, gchar * filename);
@@ -78,7 +79,7 @@ struct FileFormatData
 /* WARNING this array has to match the FileFormatNames enum above which is used to index it!!!!!!!!!" */
 static struct FileFormatData supported_file_formats[] = {
   {"*.denemo*", N_("Denemo format (*.denemo *.denemo.gz)"),  ".denemo", 0},
-  {"*.denemo.gz",    N_("CompressedDenemo XML format (*.denemo.gz)"),     ".denemo", 0},
+  {"*.denemo.gz",    N_("CompressedDenemo XML format (*.denemo.gz)"),     ".denemo.gz", 0},
   {"*.ly",     N_("Lilypond (*.ly)"),               ".ly", 0},
   {"*.pdf",    N_("PDF (*.pdf)"),                   ".pdf", 1},
   {"*.png",    N_("PNG Image format (*.png)"),      ".png", 1},
@@ -177,6 +178,7 @@ confirm_save (DenemoProject * gui, gchar * primary, gchar * secondary)
   (void) gtk_dialog_add_button ((GtkDialog *) dialog, _("Close without Saving"), GTK_RESPONSE_NO);
 
   (void) gtk_dialog_add_button ((GtkDialog *) dialog, _("_Cancel"), GTK_RESPONSE_CANCEL);
+
 
   (void) gtk_dialog_add_button ((GtkDialog *) dialog, _("Save _As"), GTK_RESPONSE_YES);
 
@@ -483,14 +485,16 @@ open_for_real (gchar * filename, DenemoProject * gui, DenemoSaveType template, I
       if (!template)
         {                       // not a template
           update_file_selection_path (filename);
-          chdir (g_path_get_dirname (filename));
+	  gchar *dir = g_path_get_dirname (filename);
+	  g_chdir (dir);
+	  g_free (dir);
           if (type == REPLACE_SCORE)
             {
               if (xml){
-                 if (g_str_has_suffix (filename, ".gz"))
-                    {
-                     *(filename + strlen(filename) -3) = 0;
-                    }
+                 //~ if (g_str_has_suffix (filename, ".gz"))
+                    //~ {
+                     //~ *(filename + strlen(filename) -3) = 0;
+                    //~ }
                  set_project_filename (gui, filename);
               }
               else
@@ -732,7 +736,9 @@ filesel_save (DenemoProject * gui, const gchar * file_name, gint format_id, Dene
     {
       if(!Denemo.non_interactive)
         set_project_filename (gui, file);
-      chdir (g_path_get_dirname (file));
+      gchar *dir = g_path_get_dirname (file);
+      g_chdir (dir);
+      g_free (dir);
     }    
     
     
@@ -1250,8 +1256,8 @@ file_dialog_response (GtkWidget * dialog, gint response_id, struct FileDialogDat
   if (response_id == GTK_RESPONSE_ACCEPT)
     {
       gchar *file_name = gtk_file_chooser_get_filename (GTK_FILE_CHOOSER (dialog));
-      if (g_str_has_suffix (file_name, ".gz"))
-        *(file_name + strlen (file_name) - strlen (".gz")) = 0;
+      //~ if (g_str_has_suffix (file_name, ".gz"))
+        //~ *(file_name + strlen (file_name) - strlen (".gz")) = 0;
         
         
       if (data->template && !has_extension (file_name, ".denemo"))
