@@ -72,7 +72,7 @@ lock_mask (gint keyval)
   if ((keyval == GDK_Super_L) || (keyval == GDK_Super_R))
     return GDK_MOD4_MASK;
 
-  if (keyval == GDK_Alt_R || GDK_ISO_Level3_Shift)
+ if (keyval == GDK_Alt_R || (keyval == GDK_ISO_Level3_Shift))
     return GDK_MOD5_MASK;
 
   return 0;
@@ -98,7 +98,7 @@ klock_mask (gint keyval)
   if ((keyval == GDK_Super_L) || (keyval == GDK_Super_R))
     return GDK_MOD4_MASK;
 
-  if (keyval == GDK_Alt_R || GDK_ISO_Level3_Shift)
+  if (keyval == GDK_Alt_R || (keyval == GDK_ISO_Level3_Shift))
     return GDK_MOD5_MASK;
 
   return 0;
@@ -119,14 +119,13 @@ llock_mask (gint keyval)
 
 }
 
-
 /**
  * keyrelease event callback
  * sets cursor if a modifier
  */
 
 gint
-scorearea_keyrelease_event (GtkWidget * widget, GdkEventKey * event)
+scorearea_keyrelease_event (GtkWidget * widget, GdkEventKey * event, gpointer user_data)
 {
 	//g_print ("Scorearea key release event: keyval %d (%s), string |%s|, length %d, state %x, keycode %d, group %d, is_modifier flag %d\n", event->keyval, gdk_keyval_name(event->keyval), event->string, event->length, event->state, event->hardware_keycode, event->group, event->is_modifier);
      if(!Denemo.keyboard_state_locked)
@@ -205,8 +204,7 @@ perform_command (const gchar * command_name, GdkEventKey * event)
 }
 
 //return the value of perform_command if executed or "" if keypress is part of a two-key shortcut, or NULL toherwise
-gchar *
-process_key_event (GdkEventKey * event, gchar * perform_command (const gchar * command_name, GdkEventKey * event))
+gchar *process_key_event (GdkEventKey * event, gchar * (*perform_command)(const gchar *, GdkEventKey *))
 {
   keymap *the_keymap = Denemo.map;
   //g_debug("\n********\nCaps Lock %x?\n\n********\nShifted %x?\n", event->state&GDK_LOCK_MASK,          event->state&GDK_SHIFT_MASK     );
@@ -357,7 +355,7 @@ process_key_event (GdkEventKey * event, gchar * perform_command (const gchar * c
  */
 
 gint
-scorearea_keypress_event (GtkWidget * widget, GdkEventKey * event)
+scorearea_keypress_event (GtkWidget * widget, GdkEventKey * event, gpointer user_data)
 {
   //g_print ("Scorearea key press event: keyval %d (%s), string |\n%s\n|, length %d, state %x, keycode %d, group %d, is_modifier flag %d\n", event->keyval, gdk_keyval_name(event->keyval), event->string, event->length, event->state, event->hardware_keycode, event->group, event->is_modifier);
   if ((event->keyval == 65481) && (event->state == 0)) //Fn12 hardwired to repeat last command

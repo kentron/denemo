@@ -46,7 +46,7 @@ gchar * difference_of_directive (DenemoDirective *d1, DenemoDirective *d2)
 #undef NEQ
 #define STR1(x)  #x
 #define STR(x)  STR1(x)
-#define NEQ(a) if(!compare_gstring((GString*)d1->a, (GString*)d2->a)) return g_strdup_printf ("\nDirective tagged %s differ in the \"%s\" field.\nfirst score has: %s\nsecond score has: %s", d1->tag->str, STR(a), d1->a?(void*)((GString*)d1->a->str):(void*)"empty",d2->a? (void*)((GString*)d2->a->str) : (void*)"empty");
+#define NEQ(a) if(!compare_gstring((GString*)d1->a, (GString*)d2->a)) return g_strdup_printf ("\nDirective tagged %s differ in the \"%s\" field.\nfirst score has: %s\nsecond score has: %s", d1->tag->str, STR(a), d1->a?(char*)((GString*)d1->a->str):(void*)"empty",d2->a? (char*)((GString*)d2->a->str) : (void*)"empty");
       
       NEQ(prefix);
       NEQ(postfix);
@@ -134,7 +134,10 @@ gtk_menu_item_set_label_text (GtkMenuItem * item, gchar * text)
 {
   GtkWidget *label = (GtkWidget *) gtk_bin_get_child (GTK_BIN (item));
   if (label)
-    gtk_label_set_text (GTK_LABEL (label), text);
+    {
+      gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
+      gtk_label_set_markup (GTK_LABEL (label), text);
+    }
 }
 
 
@@ -1697,7 +1700,7 @@ assign_text (GtkWidget * w, gchar * text)
 static gchar *
 get_label_text (DenemoDirective * directive, gchar * text)
 {
-  if (directive->override & DENEMO_OVERRIDE_MARKUP)
+  if ((directive->override & DENEMO_OVERRIDE_MARKUP) || (text && g_strstrip(g_strdup(text))[0] == '<'))
     return g_strdup (text);
   return g_markup_escape_text (text, -1);
 }
@@ -1726,7 +1729,11 @@ set_directive_graphic_label (DenemoDirective * directive)
   if (GTK_IS_MENU_ITEM (directive->widget))
     gtk_menu_item_set_label_text ((GtkMenuItem *) directive->widget, value);
   else
-    gtk_label_set_markup ((GtkLabel *) gtk_bin_get_child (GTK_BIN (directive->widget)), value);
+    {
+      GtkWidget *label = gtk_bin_get_child (GTK_BIN (directive->widget));
+      gtk_label_set_use_markup (GTK_LABEL (label), TRUE);
+      gtk_label_set_markup (GTK_LABEL (label), value);
+    }
   g_free (value);
 }
 

@@ -8,14 +8,15 @@ SCRIPT_DIR="$(cd "$(dirname "${BASH_SOURCE[0]}")" && pwd)"
 
 # Copy packaging files into MXE directory where script expects them
 cp "${SCRIPT_DIR}/regfont.exe" "${MXE_DIR}/"
-cp "${SCRIPT_DIR}/denemo.ico" "${MXE_DIR}/"
+cp "${SCRIPT_DIR}/../src/denemo.ico" "${MXE_DIR}/"
+cp "${SCRIPT_DIR}/org.denemo.Denemo.png" "${MXE_DIR}/"
 cp "${SCRIPT_DIR}/clean.sh" "${MXE_DIR}/"
 cp "${SCRIPT_DIR}/nsis/Denemo.bat" "${MXE_DIR}/"
 cp "${SCRIPT_DIR}/nsis/denemo.nsi" "${MXE_DIR}/"
 cp "${SCRIPT_DIR}/nsis/lilypond-prepost.nsh" "${MXE_DIR}/"
 
-# Get version from denemo.mk
-export VERSION=$(grep -m1 '_VERSION' "${MXE_DIR}/src/denemo.mk" | grep -o '[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*')
+# Get version from our denemo.mk (before copying, use local copy)
+export VERSION=$(grep -m1 '_VERSION' "${SCRIPT_DIR}/mxe/denemo.mk" | grep -o '[0-9][0-9]*\.[0-9][0-9]*\.[0-9][0-9]*')
 
 # Create denemo tarball from checked-out source
 echo "Creating denemo tarball from source..."
@@ -41,6 +42,8 @@ CHECKSUM=$(sha256sum /tmp/denemo-${VERSION}.tar.gz | cut -d' ' -f1)
 echo "Tarball checksum: ${CHECKSUM}"
 mkdir -p "${MXE_DIR}/pkg"
 cp /tmp/denemo-${VERSION}.tar.gz "${MXE_DIR}/pkg/"
+# Use our authoritative denemo.mk, then patch checksum into it
+cp "${SCRIPT_DIR}/mxe/denemo.mk" "${MXE_DIR}/src/denemo.mk"
 sed -i "s/\$(PKG)_CHECKSUM := .*/\$(PKG)_CHECKSUM := ${CHECKSUM}/" "${MXE_DIR}/src/denemo.mk"
 rm -f "${MXE_DIR}/usr/x86_64-w64-mingw32.shared/installed/denemo"
 rm -rf "${MXE_DIR}/tmp-denemo-x86_64-w64-mingw32.shared"
