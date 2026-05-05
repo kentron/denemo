@@ -237,6 +237,7 @@ AC_ARG_ENABLE(
     fi
   ])
 AM_CONDITIONAL(HAVE_ATRIL, [test x$useatril = xyes])
+AM_CONDITIONAL(HAVE_PDF_VIEWER, [test x$useevince = xyes || test x$useatril = xyes])
   if test "x$useatril" != "xno"; then
     PKG_CHECK_MODULES(ATRIL, atril-view-1.5.0 >= 1.5, have_atril=yes, have_atril=no)
     CFLAGS="$CFLAGS $ATRIL_CFLAGS -DUSE_ATRIL -DUSE_EVINCE"

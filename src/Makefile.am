@@ -184,6 +184,7 @@ denemo_SOURCES = \
 nodist_denemo_SOURCES = pathconfig.h
 
 
+if HAVE_PDF_VIEWER
 denemo_SOURCES += \
   source/source.c \
   source/source.h \
@@ -193,6 +194,10 @@ denemo_SOURCES += \
   printview/markupview.c \
   printview/printview.h \
   printview/printview.c
+else
+denemo_SOURCES += \
+  printview/pdf_viewer_stubs.c
+endif
 
 
 noinst_LIBRARIES = libaudiobackend.a

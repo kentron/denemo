@@ -61,3 +61,18 @@ patch_denemo_evince.sh
 # Build m4 files
 build/*.m4
 build/lt~obsolete.m4
+
+# Compiled object and library files
+*.o
+*.a
+
+# Built executables
+src/denemo
+tools/cairo_svg2path
+tools/pageturner
+tools/twopageturner
+tools/pageswitcher
+tools/annotator
+
+# Autotools generated script
+mkinstalldirs
